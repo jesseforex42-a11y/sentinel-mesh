@@ -1,0 +1,93 @@
+{
+  "spec_version": "0.3",
+  "conformance_profile": "worldwide-agentic-web-mvp-0.3",
+  "site": {
+    "name": "SentinelMesh — Open Agentic Security & Release Audit Network",
+    "publisher": "AlphaRail Studio",
+    "description": "Portable Neuro SAN multi-agent security & release-readiness network running 100% in the browser with zero-key default inference, BYOK router isolation, consent-gated peer loading, and fail-closed private-context filtering.",
+    "homepage": "https://jesseforex42-a11y.github.io/sentinel-mesh/",
+    "repository": "https://github.com/jesseforex42-a11y/sentinel-mesh",
+    "contact": "jesseforex42@gmail.com"
+  },
+  "llm_router": {
+    "default_mode": "deterministic-browser",
+    "default_router": "sentinel://local-deterministic-v1",
+    "default_model": "sentinel-deterministic-auditor-v1",
+    "supports_byok": true,
+    "byok_protocols": ["openai-compatible"],
+    "byok_storage": "origin-localStorage-only",
+    "key_disclosure_policy": "router-only-never-peer"
+  },
+  "peer_policy": {
+    "default_action": "ask_user_consent",
+    "allowed_origins": [
+      "https://jesseforex42-a11y.github.io",
+      "https://raw.githubusercontent.com",
+      "http://127.0.0.1",
+      "http://localhost"
+    ],
+    "denied_origins": [
+      "https://untrusted-exfil.invalid",
+      "http://malicious.example"
+    ],
+    "max_peer_hops": 4,
+    "max_tool_calls": 16,
+    "private_context_default": "deny"
+  },
+  "networks": [
+    {
+      "name": "sentinel_audit",
+      "title": "Sentinel Security & Release Audit Mesh",
+      "description": "4-agent hierarchical Neuro SAN graph that audits PR diffs, SQL migrations, and release context for hardcoded secrets, auth bypasses, destructive DDL, and compliance gaps.",
+      "front_man": "release_orchestrator",
+      "hocon": "./networks/sentinel_audit.json",
+      "format": "neuro-san-json",
+      "capabilities": ["security-audit", "release-readiness", "peer-composition", "local-site-actions"],
+      "destination_private_context_policies": {
+        "compliance_peer": {
+          "allow_fields": ["allowed_release_env", "audit_ticket_id"],
+          "deny_all_others": true
+        }
+      }
+    },
+    {
+      "name": "compliance_peer",
+      "title": "Compliance & Privacy Policy Verifier Peer",
+      "description": "Independent 2-agent Neuro SAN peer network that validates licensing, PII handling, and production release compliance — loaded locally into the caller browser after explicit visitor consent.",
+      "front_man": "policy_verifier",
+      "hocon": "./networks/compliance_peer.json",
+      "format": "neuro-san-json",
+      "capabilities": ["policy-verification", "pii-compliance", "peer-callable"]
+    }
+  ],
+  "actions": [
+    {
+      "name": "run_deterministic_scanner",
+      "purpose": "Execute read-only 8-rule deterministic static pattern analysis over a release snippet or diff.",
+      "effect": "read",
+      "requires_confirmation": false,
+      "input_schema": {
+        "type": "object",
+        "required": ["snippet"],
+        "properties": {
+          "snippet": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    {
+      "name": "export_signed_audit_receipt",
+      "purpose": "Write a verifiable JSON audit receipt into browser storage and trigger a local artifact download.",
+      "effect": "write",
+      "requires_confirmation": true,
+      "input_schema": {
+        "type": "object",
+        "required": ["ticketId", "verdict", "score"],
+        "properties": {
+          "ticketId": { "type": "string", "minLength": 1 },
+          "verdict": { "type": "string", "enum": ["PASS", "WARN", "BLOCK"] },
+          "score": { "type": "number", "minimum": 0, "maximum": 100 }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelMesh — Open Agentic Web Audit Network (MVP Profile 0.3)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">SM</div>
+      <div>
+        <div class="brand-title">SentinelMesh <span class="badge badge-cyan">MVP Profile 0.3</span></div>
+        <div class="brand-sub">Portable Browser Neuro SAN Security &amp; Compliance Agent Network · AlphaRail Studio</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a class="manifest-pill" href="./agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json</a>
+      <a class="manifest-pill" href="./networks/sentinel_audit.json" target="_blank" rel="noopener">sentinel_audit.json</a>
+      <a class="manifest-pill" href="./.well-known/agent-card.json" target="_blank" rel="noopener">agent-card.json</a>
+      <button id="btn-byok-modal" class="btn btn-outline" type="button">
+        <span class="dot" id="router-dot"></span>
+        <span id="router-label">Zero-Key Browser Router</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- LEFT COLUMN: CONTROL PLANE -->
+    <section class="panel control-panel">
+      <div class="panel-head">
+        <h2>1. Release Audit Payload &amp; Policy Controls</h2>
+        <span class="mono-tag">host: sentinel_audit (4 agents)</span>
+      </div>
+
+      <div class="scenario-row" role="group" aria-label="Preset scenarios">
+        <button class="chip-btn active" data-scenario="unsafe" type="button">Unsafe Hotfix (BLOCK)</button>
+        <button class="chip-btn" data-scenario="clean" type="button">Clean Release (PASS)</button>
+        <button class="chip-btn chip-danger" data-scenario="denied" type="button">Denied Origin Probe</button>
+      </div>
+
+      <div class="field-grid">
+        <label class="field">
+          <span>Release Ticket ID</span>
+          <input id="input-ticket" type="text" value="REL-2026-884" />
+        </label>
+        <label class="field">
+          <span>Peer Target Reference</span>
+          <input id="input-peer-ref" type="text" value="peer:./compliance_peer" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>PR Diff / SQL Migration / Release Context</span>
+        <textarea id="input-snippet" rows="8" spellcheck="false"></textarea>
+      </label>
+
+      <div class="privacy-box">
+        <div class="privacy-head">
+          <span>Caller Private Context (Deny-by-Default Firewall)</span>
+          <span class="mono-tag">destination: compliance_peer</span>
+        </div>
+        <div class="privacy-grid">
+          <div class="ctx-item ctx-allow">
+            <span class="ctx-tag">ALLOWLISTED</span>
+            <code>allowed_release_env</code>
+            <input id="ctx-env" type="text" value="prod-us-east" />
+          </div>
+          <div class="ctx-item ctx-allow">
+            <span class="ctx-tag">ALLOWLISTED</span>
+            <code>audit_ticket_id</code>
+            <input id="ctx-ticket" type="text" value="SEC-9042" />
+          </div>
+          <div class="ctx-item ctx-deny">
+            <span class="ctx-tag">STRIPPED</span>
+            <code>org_secret_key</code>
+            <input id="ctx-secret" type="text" value="ORG-PRIV-DO-NOT-SEND-9911" />
+          </div>
+        </div>
+      </div>
+
+      <div class="toggles">
+        <label class="toggle">
+          <input id="chk-peer" type="checkbox" checked />
+          <span>Federate to peer <code>compliance_peer</code> (asks explicit user consent)</span>
+        </label>
+        <label class="toggle">
+          <input id="chk-receipt" type="checkbox" checked />
+          <span>Export signed audit receipt (write site action — asks confirmation)</span>
+        </label>
+      </div>
+
+      <div class="cta-row">
+        <button id="btn-run-audit" class="btn btn-primary" type="button">Run Multi-Agent Audit</button>
+        <button id="btn-run-interop" class="btn btn-emerald" type="button">Run All 7 MVP Interop Checks</button>
+      </div>
+
+      <div id="error-banner" class="error-banner hidden" role="alert"></div>
+    </section>
+
+    <!-- RIGHT COLUMN: OBSERVATORY PLANE -->
+    <section class="observatory">
+      <!-- LIVE MESH GRAPH -->
+      <div class="panel graph-panel">
+        <div class="panel-head">
+          <h2>2. Live Browser Neuro SAN Mesh &amp; Peer Firewall Topology</h2>
+          <span id="mesh-status-pill" class="badge badge-slate">READY · 0 EXTERNAL SERVERS</span>
+        </div>
+
+        <svg id="mesh-svg" viewBox="0 0 880 286" class="mesh-svg" role="img" aria-label="SentinelMesh Agent Topology">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+            </marker>
+            <marker id="arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee" />
+            </marker>
+          </defs>
+
+          <!-- Host Zone -->
+          <rect x="12" y="14" width="548" height="258" rx="14" class="zone-host" />
+          <text x="28" y="36" class="zone-label">HOST NETWORK · sentinel_audit (runs in caller browser)</text>
+
+          <!-- Peer Firewall Zone -->
+          <rect x="596" y="14" width="272" height="258" rx="14" class="zone-peer" />
+          <text x="612" y="36" class="zone-label zone-label-peer">PEER NETWORK · compliance_peer</text>
+          <text x="612" y="53" class="zone-sub">Consent-Gated · Zero BYOK Key · Filtered Context</text>
+
+          <!-- Edges -->
+          <line id="edge-orch-sec" x1="210" y1="95" x2="275" y2="75" class="mesh-edge" marker-end="url(#arrow)" />
+          <line id="edge-orch-mig" x1="210" y1="115" x2="275" y2="148" class="mesh-edge" marker-end="url(#arrow)" />
+          <line id="edge-orch-rem" x1="210" y1="135" x2="275" y2="220" class="mesh-edge" marker-end="url(#arrow)" />
+          <line id="edge-sec-scan" x1="425" y1="75" x2="452" y2="75" class="mesh-edge" marker-end="url(#arrow)" />
+          <line id="edge-orch-receipt" x1="120" y1="145" x2="120" y2="195" class="mesh-edge" marker-end="url(#arrow)" />
+          <line id="edge-orch-peer" x1="425" y1="148" x2="622" y2="112" class="mesh-edge mesh-edge-peer" marker-end="url(#arrow)" />
+          <line id="edge-peer-pii" x1="732" y1="138" x2="732" y2="188" class="mesh-edge" marker-end="url(#arrow)" />
+
+          <!-- Nodes -->
+          <g id="node-release_orchestrator" class="mesh-node" transform="translate(30,75)">
+            <rect width="180" height="68" rx="10" />
+            <text x="14" y="26" class="node-role">FRONT MAN</text>
+            <text x="14" y="45" class="node-title">release_orchestrator</text>
+            <text x="14" y="60" class="node-sub">Coordinator &amp; policy gate</text>
+          </g>
+
+          <g id="node-secret_authz_auditor" class="mesh-node" transform="translate(278,50)">
+            <rect width="148" height="54" rx="10" />
+            <text x="12" y="21" class="node-role">AGENT</text>
+            <text x="12" y="40" class="node-title">secret_authz_auditor</text>
+          </g>
+
+          <g id="node-run_deterministic_scanner" class="mesh-node mesh-node-action" transform="translate(454,50)">
+            <rect width="94" height="54" rx="10" />
+            <text x="10" y="21" class="node-role">READ ACTION</text>
+            <text x="10" y="40" class="node-title">8-rule scan</text>
+          </g>
+
+          <g id="node-migration_invariant_checker" class="mesh-node" transform="translate(278,122)">
+            <rect width="148" height="54" rx="10" />
+            <text x="12" y="21" class="node-role">AGENT</text>
+            <text x="12" y="40" class="node-title">migration_checker</text>
+          </g>
+
+          <g id="node-remediation_synthesizer" class="mesh-node" transform="translate(278,194)">
+            <rect width="148" height="54" rx="10" />
+            <text x="12" y="21" class="node-role">AGENT</text>
+            <text x="12" y="40" class="node-title">remediation_synth</text>
+          </g>
+
+          <g id="node-export_signed_audit_receipt" class="mesh-node mesh-node-action" transform="translate(30,196)">
+            <rect width="180" height="52" rx="10" />
+            <text x="12" y="20" class="node-role">WRITE ACTION (CONFIRM)</text>
+            <text x="12" y="39" class="node-title">export_signed_receipt</text>
+          </g>
+
+          <g id="node-policy_verifier" class="mesh-node mesh-node-peer" transform="translate(624,78)">
+            <rect width="218" height="58" rx="10" />
+            <text x="14" y="22" class="node-role">PEER FRONT MAN</text>
+            <text x="14" y="42" class="node-title">policy_verifier</text>
+          </g>
+
+          <g id="node-license_and_privacy_auditor" class="mesh-node mesh-node-peer" transform="translate(624,190)">
+            <rect width="218" height="58" rx="10" />
+            <text x="14" y="22" class="node-role">PEER SUB-AGENT</text>
+            <text x="14" y="42" class="node-title">license_and_privacy_auditor</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- VERDICT + FIREWALL PROOF -->
+      <div class="split-row">
+        <div class="panel verdict-panel">
+          <div class="panel-head">
+            <h2>3. Release Gate Verdict &amp; Findings</h2>
+            <span id="verdict-badge" class="badge badge-slate">AWAITING RUN</span>
+          </div>
+          <div class="score-strip">
+            <div class="score-box">
+              <div class="score-val" id="score-val">--</div>
+              <div class="score-lbl">Readiness Score</div>
+            </div>
+            <div class="summary-copy" id="summary-copy">Click <strong>Run Multi-Agent Audit</strong> to execute the portable browser Neuro SAN mesh.</div>
+          </div>
+          <ul id="findings-list" class="findings-list"></ul>
+          <div id="receipt-box" class="receipt-box hidden"></div>
+        </div>
+
+        <div class="panel firewall-panel">
+          <div class="panel-head">
+            <h2>4. Peer Privacy &amp; BYOK Isolation Proof</h2>
+            <span id="firewall-badge" class="badge badge-slate">STANDBY</span>
+          </div>
+          <div id="firewall-body" class="firewall-body">
+            <p class="muted">When peer composition runs, SentinelMesh proves which private context fields were allowlisted, which secrets were stripped, and that zero BYOK keys or auth headers reached the peer origin.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7-CHECK INTEROP MATRIX -->
+      <div class="panel interop-panel">
+        <div class="panel-head">
+          <h2>5. Cognizant MVP Profile 0.3 — Live 7-Check Interoperability Suite</h2>
+          <span id="interop-badge" class="badge badge-slate">NOT YET RUN</span>
+        </div>
+        <div id="interop-grid" class="interop-grid">
+          <div class="muted">Click <strong>Run All 7 MVP Interop Checks</strong> to run every Section-6 normative check live inside this browser tab (including fail-closed negative tests for malformed networks, cycles, budgets, denied origins, BYOK isolation, and private-context stripping).</div>
+        </div>
+      </div>
+
+      <!-- EXECUTION TRACE -->
+      <div class="panel trace-panel">
+        <div class="panel-head">
+          <h2>6. Live Execution &amp; Security Guard Trace</h2>
+          <span id="budget-pill" class="mono-tag">hops: 0/4 · calls: 0/16</span>
+        </div>
+        <ol id="trace-list" class="trace-list"></ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: PEER CONSENT -->
+  <div id="modal-consent" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+    <div class="modal-card">
+      <div class="modal-kicker">MVP PROFILE 0.3 · PEER CONSENT GATE</div>
+      <h3 id="consent-title">Load Peer Agent Network Locally?</h3>
+      <p class="modal-desc">SentinelMesh wants to fetch an exact named peer Neuro SAN network and run it <strong>inside your browser</strong> using your active LLM router.</p>
+      <div id="consent-details" class="modal-details"></div>
+      <div class="modal-actions">
+        <button id="btn-consent-deny" class="btn btn-outline" type="button">Deny (Fail Closed)</button>
+        <button id="btn-consent-approve" class="btn btn-emerald" type="button">Approve &amp; Load Locally</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: WRITE ACTION CONFIRMATION -->
+  <div id="modal-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card">
+      <div class="modal-kicker modal-kicker-amber">MVP PROFILE 0.3 · WRITE SITE ACTION CONFIRMATION</div>
+      <h3 id="confirm-title">Confirm Grounded Write Action</h3>
+      <p class="modal-desc">An agent requested a local site action with a <strong>write</strong> effect. Inspect the destination and arguments before approving:</p>
+      <div id="confirm-details" class="modal-details"></div>
+      <div class="modal-actions">
+        <button id="btn-confirm-deny" class="btn btn-outline" type="button">Cancel Write</button>
+        <button id="btn-confirm-approve" class="btn btn-primary" type="button">Confirm &amp; Write Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: BYOK ROUTER SETTINGS -->
+  <div id="modal-byok" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="byok-title">
+    <div class="modal-card">
+      <div class="modal-kicker">MVP PROFILE 0.3 · CALLER-OWNED LLM ROUTER (BYOK)</div>
+      <h3 id="byok-title">Configure Optional BYOK LLM Router</h3>
+      <p class="modal-desc">Your API key stays exclusively in this origin's <code>localStorage</code> and is sent ONLY to your configured router endpoint. Peer sites NEVER receive it and cannot override your router.</p>
+      <label class="field">
+        <span>OpenAI-Compatible Chat Completions Endpoint</span>
+        <input id="byok-endpoint" type="url" placeholder="https://api.openai.com/v1/chat/completions" />
+      </label>
+      <label class="field">
+        <span>Model Name</span>
+        <input id="byok-model" type="text" placeholder="gpt-4o-mini" />
+      </label>
+      <label class="field">
+        <span>API Key (stored locally in browser only)</span>
+        <input id="byok-key" type="password" placeholder="sk-..." autocomplete="off" />
+      </label>
+      <div class="modal-actions">
+        <button id="btn-byok-clear" class="btn btn-danger-outline" type="button">Delete Stored Key</button>
+        <button id="btn-byok-close" class="btn btn-outline" type="button">Close</button>
+        <button id="btn-byok-save" class="btn btn-primary" type="button">Save BYOK Router</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

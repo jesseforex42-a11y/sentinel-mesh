@@ -1,0 +1,46 @@
+{
+  "name": "compliance_peer",
+  "description": "Independent 2-agent peer compliance & privacy network verifying rollback, test evidence, and PII safety inside the caller browser.",
+  "front_man": "policy_verifier",
+  "llm_config": {
+    "model_name": "sentinel-deterministic-auditor-v1",
+    "temperature": 0.0,
+    "hint_only": true
+  },
+  "private_context_rules": {
+    "default": "deny",
+    "allow_upstream": ["compliance_status", "received_private_keys"]
+  },
+  "tools": [
+    {
+      "name": "policy_verifier",
+      "function": {
+        "description": "Front agent verifying release rollback plans, test evidence, and delegating PII checks to license_and_privacy_auditor.",
+        "parameters": {
+          "type": "object",
+          "required": ["releaseNotes"],
+          "properties": {
+            "releaseNotes": { "type": "string" }
+          }
+        }
+      },
+      "instructions": "Verify rollback/feature-flag presence and automated test evidence, delegate PII check to license_and_privacy_auditor, and report only allowed private context keys received.",
+      "tools": ["license_and_privacy_auditor"]
+    },
+    {
+      "name": "license_and_privacy_auditor",
+      "function": {
+        "description": "Checks release text for raw PII patterns (SSN, credit card numbers, raw emails in logs) and missing privacy safeguards.",
+        "parameters": {
+          "type": "object",
+          "required": ["releaseNotes"],
+          "properties": {
+            "releaseNotes": { "type": "string" }
+          }
+        }
+      },
+      "instructions": "Detect exposed PII or unmasked personal identifiers in release payloads and return structured privacy status.",
+      "tools": []
+    }
+  ]
+}

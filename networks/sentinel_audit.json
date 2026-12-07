@@ -1,0 +1,88 @@
+{
+  "name": "sentinel_audit",
+  "description": "4-agent Neuro SAN security & release-readiness audit network (MVP Profile 0.3 portable JSON serialization).",
+  "front_man": "release_orchestrator",
+  "llm_config": {
+    "model_name": "sentinel-deterministic-auditor-v1",
+    "temperature": 0.0,
+    "hint_only": true
+  },
+  "private_context_rules": {
+    "default": "deny",
+    "allow_downstream": {
+      "compliance_peer": ["allowed_release_env", "audit_ticket_id"]
+    }
+  },
+  "tools": [
+    {
+      "name": "release_orchestrator",
+      "function": {
+        "description": "Front agent coordinating multi-agent security scanning, invariant checks, optional peer compliance verification, and final PASS/WARN/BLOCK verdict synthesis.",
+        "parameters": {
+          "type": "object",
+          "required": ["query"],
+          "properties": {
+            "query": { "type": "string", "description": "Code diff, SQL migration, or release description to audit." },
+            "ticketId": { "type": "string", "description": "Optional release ticket identifier." },
+            "includePeerCompliance": { "type": "boolean", "description": "Whether to invoke peer compliance_peer network after user consent." }
+          }
+        }
+      },
+      "instructions": "Coordinate secret_authz_auditor and migration_invariant_checker, invoke run_deterministic_scanner site action, optionally delegate to peer compliance_peer after consent, then synthesize final verdict via remediation_synthesizer.",
+      "tools": [
+        "secret_authz_auditor",
+        "migration_invariant_checker",
+        "remediation_synthesizer",
+        "action:run_deterministic_scanner",
+        "action:export_signed_audit_receipt",
+        "peer:./compliance_peer"
+      ]
+    },
+    {
+      "name": "secret_authz_auditor",
+      "function": {
+        "description": "Inspects input for hardcoded secrets, PEM keys, auth/RLS bypasses, and permissive CORS credentials.",
+        "parameters": {
+          "type": "object",
+          "required": ["snippet"],
+          "properties": {
+            "snippet": { "type": "string" }
+          }
+        }
+      },
+      "instructions": "Scan for AWS keys, GitHub PATs, API tokens, PEM headers, skipAuth/disableRls flags, and unpinned SECURITY DEFINER. Always redact matched credentials in output.",
+      "tools": ["action:run_deterministic_scanner"]
+    },
+    {
+      "name": "migration_invariant_checker",
+      "function": {
+        "description": "Checks SQL migrations, code execution sinks, and financial math for destructive mutations, injection, or precision truncation.",
+        "parameters": {
+          "type": "object",
+          "required": ["snippet"],
+          "properties": {
+            "snippet": { "type": "string" }
+          }
+        }
+      },
+      "instructions": "Flag DROP TABLE, TRUNCATE, unscoped DELETE, eval/execSync interpolation, floating-point money math, and swallowed empty catch blocks.",
+      "tools": []
+    },
+    {
+      "name": "remediation_synthesizer",
+      "function": {
+        "description": "Synthesizes sub-agent findings and peer policy outcomes into a scored 0-100 release gate verdict with minimal defensive fixes.",
+        "parameters": {
+          "type": "object",
+          "required": ["findings"],
+          "properties": {
+            "findings": { "type": "array", "items": { "type": "object" } },
+            "peerSummary": { "type": "object" }
+          }
+        }
+      },
+      "instructions": "Compute deterministic score = max(0, 100 - sum(penalties)), emit PASS (>=85, 0 blockers), WARN (60-84, 0 blockers), or BLOCK (<60 or >=1 CRITICAL/HIGH blocker), and return concrete remediation steps.",
+      "tools": []
+    }
+  ]
+}

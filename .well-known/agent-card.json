@@ -1,0 +1,25 @@
+{
+  "name": "SentinelMesh Release & Security Agent Network",
+  "description": "Cognizant Open Agentic Web MVP Profile 0.3 conforming multi-agent security audit & compliance network running natively in web browsers.",
+  "url": "https://jesseforex42-a11y.github.io/sentinel-mesh/",
+  "version": "1.0.0",
+  "agentic_web_manifest": "https://jesseforex42-a11y.github.io/sentinel-mesh/agent-manifest.json",
+  "capabilities": {
+    "streaming": true,
+    "browser_portable_hocon_json": true,
+    "byok_router_isolation": true,
+    "peer_site_composition": true
+  },
+  "skills": [
+    {
+      "id": "sentinel_audit",
+      "name": "Security & Release Readiness Audit Mesh",
+      "description": "Audits diffs, SQL migrations, and release notes for secrets, auth bypasses, destructive mutations, and compliance gaps."
+    },
+    {
+      "id": "compliance_peer",
+      "name": "Peer Compliance & Privacy Verifier",
+      "description": "Verifies rollback plans, test evidence, and PII hygiene under strict deny-by-default private-context isolation."
+    }
+  ]
+}
